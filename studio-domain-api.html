@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="fa">
+<meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ZQHekoMoqboyidy3140bWMjJHMO33YW6zLdHylh5YxA='; connect-src 'self' https://stodiomof.app.n8n.cloud; base-uri 'none'; form-action 'none'">
+<title>اتصال مفید استودیو</title>
+<script>
+'use strict';
+
+const academyOrigin = 'https://emofidacademy.ir';
+const portalURL = 'https://stodiomof.app.n8n.cloud/webhook/mofid-learning-portal';
+const actions = new Set([
+  'login', 'logout', 'me', 'users', 'createUser', 'updateUser',
+  'catalog', 'courses', 'course', 'adminCatalog', 'adminCourse',
+  'saveCourse', 'publish', 'unpublish', 'archiveCourse',
+  'progress', 'reports', 'images',
+]);
+
+async function handleRequest(event) {
+  if (event.origin !== academyOrigin || event.source !== parent || parent === window) return;
+
+  const { data, ports } = event;
+  if (data?.type !== 'mofid-studio-portal' || ports.length !== 1) return;
+
+  const [port] = ports;
+  try {
+    if (!data.body || typeof data.body !== 'object' || !actions.has(data.body.action)) {
+      throw Error('درخواست استودیو معتبر نیست.');
+    }
+    const response = await fetch(portalURL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data.body),
+      credentials: 'omit',
+      referrerPolicy: 'no-referrer',
+      redirect: 'error',
+      cache: 'no-store',
+      signal: AbortSignal.timeout(45000),
+    });
+    port.postMessage({ status: response.status, text: await response.text() });
+  } catch {
+    port.postMessage({ error: true });
+  } finally {
+    port.close();
+  }
+}
+
+window.addEventListener('message', handleRequest);
+if (parent !== window) parent.postMessage({ type: 'mofid-studio-portal-ready' }, academyOrigin);
+</script>
+</html>
