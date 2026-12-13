@@ -1,4 +1,4 @@
 {
   "enabled": true,
-  "apiUrl": "https://azmoon21final.app.n8n.cloud/webhook/mofid-learning-portal"
+  "apiUrl": "https://siwmzffadbbhcyyppwzn.supabase.co/functions/v1/mofid-studio-api"
 }
