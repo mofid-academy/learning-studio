@@ -3,12 +3,36 @@
   const sharedAssets=academyPortal?'../':'./';
   const files=["chunks/v2-00.txt","chunks/v2-01.txt","chunks/v2-02.txt","chunks/v2-03.txt","chunks/v2-04.txt","chunks/v2-05.txt","chunks/v2-06.txt","chunks/v2-07.txt","chunks/v2-08.txt","chunks/v2-09.txt","chunks/v2-10.txt","chunks/v2-11.txt","chunks/v2-12.txt","chunks/v2-13.txt","chunks/v2-14.txt","chunks/v2-15.txt","chunks/v2-16.txt","chunks/v2-17.txt","chunks/v2-18.txt","chunks/v2-19.txt","chunks/v2-20.txt","chunks/v2-21.txt","chunks/v2-22.txt","chunks/v2-23.txt","chunks/v2-24.txt","chunks/v2-25.txt","chunks/v2-26.txt","chunks/v2-27.txt","chunks/v2-28.txt","chunks/v2-29.txt","chunks/v2-30.txt","chunks/v2-31.txt","chunks/v2-32.txt","chunks/v2-33.txt","chunks/v2-34.txt","chunks/v2-35.txt","chunks/v2-36.txt","chunks/v2-37.txt","chunks/v2-38.txt","chunks/v2-39.txt"];
   try{
+    if(academyPortal){
+      const session=await import('/academy-assets/central-session.mjs');
+      const access=await session.accessFor('studio');
+      if(!access){session.signInForCurrentPage();return;}
+      const admin=/\/admin\.html$/.test(location.pathname);
+      if(!access.rights.includes('view')||(admin&&!access.owner&&!access.rights.some(right=>right!=='view'))){
+        session.showAccessMessage(document.body);return;
+      }
+    }
     const html=(await Promise.all(files.map(async p=>{const r=await fetch((academyPortal?sharedAssets:'')+p+"?v=20261028-studio-clean-text-18");if(!r.ok)throw new Error(p+" "+r.status);return r.text()}))).join("");
-    const sharedHead='<link rel="stylesheet" href="/academy-assets/navigation.css?v=20261027-7"><link rel="stylesheet" href="./academy-skin.css?v=20261027-5"><scr'+'ipt defer src="/academy-assets/navigation.js?v=20261108-studio-1" data-academy-section="studio"></scr'+'ipt>';
+    const sharedHead='<link rel="stylesheet" href="/academy-assets/navigation.css?v=20261027-7"><link rel="stylesheet" href="./academy-skin.css?v=20261027-5"><scr'+'ipt defer src="/academy-assets/navigation.js?v=20261216-liquid-1" data-academy-section="studio"></scr'+'ipt>';
     const route=window.MofidStudioRouting.route(location.href);
     if(route.redirect){location.replace(route.redirect);return;}
     const participantView=route.participant;
-    const routedHTML=window.MofidStudioRouting.prepare(html,participantView,academyPortal);
+    let routedHTML=window.MofidStudioRouting.prepare(html,participantView,academyPortal);
+    if(academyPortal){
+      function patch(before,after){
+        if(routedHTML.split(before).length!==2)throw new Error('ساختار پنل استودیو تغییر کرده است.');
+        routedHTML=routedHTML.replace(before,()=>after);
+      }
+      patch('const saved=mfSessionRead();','const saved={token:"central"};');
+      patch(' let response;\n try{response=await fetch(url,{method:',` const central=await import('/academy-assets/central-session.mjs');
+ const access=await central.accessToken();
+ if(!access){central.signInForCurrentPage();throw Error('اعتبار ورود پایان یافته است.');}
+ let response;
+ try{response=await fetch(url,{method:`);
+      patch('token:mofidPortalToken}),cache:',"token:'academy:'+access}),cache:");
+      patch("mfElement(T.Fragment,null,mfMessage(error),mfElement(MofidLogin,{participant,onLogin:setUser}))",`mfElement('section',{className:'panel',style:{maxWidth:540,margin:'10vh auto',padding:28}},mfMessage(error||'دسترسی استودیو برای این حساب فعال نیست.'),mfElement('a',{className:'btn',href:'/home/'},'بازگشت به خانه'))`);
+      patch("try{await mfApi('logout')}catch{}finally{mfSessionClear();location.reload()}","mfSessionClear();const central=await import('/academy-assets/central-session.mjs');await central.signOut();");
+    }
     const supportHead='<scr'+'ipt defer src="/academy-assets/support.js?v=20261108-support-1"></scr'+'ipt>';
     // The surrounding login, lesson, quiz and administration application stays intact.
     const presentationHead='<scr'+'ipt src="'+sharedAssets+'teaching-presentation.js?v=20261028-6"></scr'+'ipt>';
@@ -19,8 +43,9 @@
     const lightingHead='<link rel="stylesheet" href="/academy-assets/lighting.css?v=20261107-lighting-3"><scr'+'ipt defer src="/academy-assets/lighting.js?v=20261107-lighting-1"></scr'+'ipt>';
     const loginReady=routedHTML.replace(loginBefore,loginAfter);
     const presentationReady=presentationPatches.reduce((text,[before,after])=>text.replace(before,after),loginReady).replace('</head>',lightingHead+entryDesignHead+presentationHead+'</head>');
+    const themeHead=academyPortal?'<link rel="stylesheet" href="/academy-assets/theme.css?v=20261104-player-2"><scr'+'ipt src="/academy-assets/theme.js?v=20261104-theme-1"></scr'+'ipt>':'';
     const skinHead=academyPortal?sharedHead.replace('href="./academy-skin.css','href="../academy-skin.css'):sharedHead;
-    const integrated=presentationReady.replace('<html lang="fa" dir="rtl">','<html lang="fa" dir="rtl" data-academy-app="studio">').replace('</head>',skinHead+supportHead+'</head>');
+    const integrated=presentationReady.replace('<html lang="fa" dir="rtl">','<html lang="fa" dir="rtl" data-academy-app="studio">').replace('</head>',skinHead+themeHead+supportHead+'</head>');
     document.open();
     document.write(integrated);
     document.close();
