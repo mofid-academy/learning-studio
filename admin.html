@@ -13,11 +13,11 @@ body{display:grid;place-items:center}
 .spin{width:34px;height:34px;border:3px solid #d8eeea;border-top-color:#159b8e;border-radius:50%;margin:0 auto 14px;animation:s .8s linear infinite}
 @keyframes s{to{transform:rotate(360deg)}}
 small{display:block;margin-top:8px;opacity:.65}
-</style>
+[data-orb-wait]{visibility:hidden;animation:revealFallback 0s 4s forwards}@keyframes revealFallback{to{visibility:visible}}body:has(#academy-orb) [data-orb-wait]{display:none}</style>
 </head>
 <body>
 <div data-orb-wait class="box"><div class="spin"></div><strong>در حال بارگذاری مدیریت استودیو...</strong><small>لطفاً چند لحظه صبر کنید.</small></div>
-<script async src="/academy-assets/thinking-orb.js?v=1" data-orb="wait" data-label="در حال آماده‌سازی مفید استودیو…"></script><script src="./studio-routing.js?v=20261108-route-1"></script>
+<script async src="/academy-assets/thinking-orb.js?v=003cf755" data-orb="wait" data-label="در حال آماده‌سازی مفید استودیو…"></script><script src="./studio-routing.js?v=20261108-route-1"></script>
 <script src="./studio-loader.js?v=20261108-support-1"></script>
 </body>
 </html>
