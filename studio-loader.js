@@ -149,6 +149,14 @@
   [
     "children:Og(n.length)})]})]}),n.length>0",
     "children:catalogState===\"pending\"?\"…\":Og(n.length)})]})]}),n.length>0"
+  ],
+  [
+    "function qE({screen:e,onScreen:t,courses:n,",
+    "function qE({catalogState,screen:e,onScreen:t,courses:n,"
+  ],
+  [
+    "(qE,{screen:e,onScreen:t,courses:n,",
+    "(qE,{catalogState,screen:e,onScreen:t,courses:n,"
   ]
 ];
     const enhanced=enhancements.reduce((out,[before,after])=>out.replace(before,()=>after),integrated);
