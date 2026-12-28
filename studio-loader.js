@@ -147,21 +147,42 @@
     "<style>\nhtml[data-academy-app=\"studio\"] .sidebar-brand{display:none!important}\nhtml[data-academy-app=\"studio\"] .breadcrumb .studio-slide{display:inline-flex!important;cursor:pointer}\nhtml[data-academy-app=\"studio\"] .reading-section p{font-size:16px;line-height:2.2;font-weight:500}\nhtml[data-academy-app=\"studio\"] .reading-section h3,html[data-academy-app=\"studio\"] .objectives :is(h3,li){font-weight:700;line-height:2}\nhtml[data-academy-app=\"studio\"] dialog.studio-report{position:fixed;inset:0;margin:auto;padding:24px;width:min(1140px,94vw);max-height:86dvh;overflow:auto;color:inherit;background:#f8fcfa;border:1px solid #64958655;border-radius:20px}\nhtml[data-academy-app=\"studio\"][data-theme=\"dark\"] dialog.studio-report{background:#132f27;color:#e3f7ef}\ndialog.studio-report::backdrop{background:#062a2366}\ndialog.studio-report :is(th,td){padding:12px 9px;border-bottom:1px solid #64958644}\n.studio-spin{display:inline-block;width:28px;height:28px;border:3px solid #58ad982f;border-top-color:#159782;border-radius:50%;animation:studio-wait 1s linear infinite}\n@keyframes studio-wait{to{transform:rotate(360deg)}}\n</style></head>"
   ],
   [
-    "children:Og(n.length)})]})]}),n.length>0",
-    "children:catalogState===\"pending\"?\"…\":Og(n.length)})]})]}),n.length>0"
-  ],
-  [
-    "function qE({screen:e,onScreen:t,courses:n,",
-    "function qE({catalogState,screen:e,onScreen:t,courses:n,"
-  ],
-  [
-    "(qE,{screen:e,onScreen:t,courses:n,",
-    "(qE,{catalogState,screen:e,onScreen:t,courses:n,"
+    "mofidParticipant?`library`:`create`",
+    "`library`"
   ]
 ];
-    const enhanced=enhancements.reduce((out,[before,after])=>out.replace(before,()=>after),integrated);
+    const adminPage=academyPortal && /\/admin\.html$/.test(location.pathname);
+    const safeMode=adminPage && new URLSearchParams(location.search).get('studioRecovery')==='1';
+    const enhanced=(safeMode ? [] : enhancements).reduce((out,[before,after])=>out.replace(before,()=>after),integrated);
+    function studioRecoveryGuard(recovered){
+      const root=document.getElementById('root');
+      let rendered=false;
+      function recover(){
+        if(root.childElementCount)return;
+        if(!recovered){
+          const url=new URL(location.href);
+          url.searchParams.set('studioRecovery','1');
+          location.replace(url.href);
+          return;
+        }
+        const panel=document.createElement('section');
+        panel.className='panel';panel.style.margin='40px';
+        panel.textContent='نمایش پنل مدیریت انجام نشد. ';
+        const again=document.createElement('button');
+        again.className='btn';again.textContent='تلاش دوباره';
+        again.onclick=()=>location.reload();
+        panel.append(again);root.append(panel);
+      }
+      new MutationObserver(()=>{
+        if(root.childElementCount)rendered=true;
+        else if(rendered)setTimeout(recover,350);
+      }).observe(root,{childList:true});
+      setTimeout(recover,5000);
+    }
+    const page=safeMode?integrated:withLessonPictures(enhanced);
+    const guarded=adminPage?page.replace('<div id="root"></div>',()=>'<div id="root"></div><script>('+studioRecoveryGuard.toString()+')('+safeMode+')</scr'+'ipt>'):page;
     document.open();
-    document.write(withLessonPictures(enhanced));
+    document.write(guarded);
     document.close();
   }catch(e){
     document.body.innerHTML='<div class="box"><strong>خطا در بارگذاری سایت</strong><small>'+String(e).replace(/[<>&]/g,"")+'</small></div>';
