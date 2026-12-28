@@ -149,6 +149,30 @@
   [
     "mofidParticipant?`library`:`create`",
     "`library`"
+  ],
+  [
+    "function qE(",
+    "function StudioDrawerHandle(){\n const {open,isMobile,toggleSidebar}=Bp();\n if(isMobile)return null;\n const label=open?'بستن منوی کناری':'باز کردن منوی کناری';\n return mfElement('button',{type:'button',className:'studio-edge',title:label,'aria-label':label,'aria-expanded':open,onClick:toggleSidebar},\n mfElement('svg',{width:20,height:20,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:2,strokeLinecap:'round',strokeLinejoin:'round','aria-hidden':true},mfElement('path',{d:open?'M9 5l7 7-7 7':'M15 5l-7 7 7 7'})));\n}\nfunction studioLight(event){\n const card=event.currentTarget,box=card.getBoundingClientRect();\n card.style.setProperty('--beam-x',(event.clientX-box.left)+'px');\n card.style.setProperty('--beam-y',(event.clientY-box.top)+'px');\n}\nfunction qE("
+  ],
+  [
+    "children:[(0,H.jsx)(qE,{screen:e",
+    "children:[(0,H.jsx)(StudioDrawerHandle,{}),(0,H.jsx)(qE,{screen:e"
+  ],
+  [
+    "className:`panel course-card`,children:",
+    "className:`panel course-card studio-light`,onPointerMove:studioLight,children:"
+  ],
+  [
+    "className:`btn primary small`,onClick:()=>w(e),children:[`ادامه یادگیری`",
+    "className:`btn primary small studio-next`,onClick:()=>w(e),children:[`ادامه یادگیری`"
+  ],
+  [
+    "className:`side-nav`,children:[(0,H.jsx)(StudioPerformance,{}),",
+    "className:`side-nav`,children:[(0,H.jsx)(`button`,{type:`button`,className:`nav-btn studio-close-mobile`,onClick:()=>a(!1),children:`بستن منو ×`}),(0,H.jsx)(StudioPerformance,{}),"
+  ],
+  [
+    "</head>",
+    "<style>\n.studio-edge{position:fixed;top:48vh;right:0;z-index:39;display:grid;place-items:center;cursor:pointer;width:32px;height:53px;padding:0;border:1px solid #0e906b45;background:#effcf6;color:#086554;box-shadow:-3px 4px 16px #1049391a;border-radius:14px 0 0 14px;transition:right .2s linear,background .2s}\n.studio-edge[aria-expanded=true]{right:var(--sidebar-width,250px)}\n[data-theme=dark] .studio-edge{background:#183d33;color:#b1f2de}\n.studio-edge:hover,.studio-edge:focus-visible{background:#087966;color:white}\n.studio-sidebar[data-slot=sidebar-container]{transition:right .2s linear!important}\n[data-slot=sidebar][data-side=right][data-state=collapsed]>.studio-sidebar{right:calc(-1 * var(--sidebar-width,250px))!important;visibility:hidden;transition:right .2s linear,visibility 0s .2s!important}\n[data-slot=sidebar][data-side=right][data-state=expanded]>.studio-sidebar{right:0!important;visibility:visible}\n[data-slot=sidebar][data-state=collapsed]>[data-slot=sidebar-gap]{width:0!important}\nhtml .studio-close-mobile{display:none!important}\nhtml [data-mobile=true] .studio-close-mobile{display:flex!important}\n@property --beam-x{syntax:'<length-percentage>';inherits:true;initial-value:50%}\n@property --beam-y{syntax:'<length-percentage>';inherits:true;initial-value:40%}\n.library-grid .studio-light{isolation:isolate;position:relative;overflow:hidden;transition:--beam-x .24s cubic-bezier(.15,.83,.3,1.14),--beam-y .24s cubic-bezier(.15,.83,.3,1.14),border-color .25s,box-shadow .25s}\n.studio-light:before{content:'';position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:radial-gradient(230px circle at var(--beam-x) var(--beam-y),rgba(22,186,149,.20),rgba(45,180,158,.07) 54%,transparent 100%);opacity:0;transition:opacity .28s}\n.studio-light>*{position:relative}\n.library-grid .studio-light:is(:hover,:focus-within){border-color:#26a68c88;box-shadow:0 12px 32px #0e88671a}\n.studio-light:is(:hover,:focus-within):before{opacity:1}\nhtml[data-academy-app=studio] .studio-light .studio-next{position:relative;isolation:isolate;overflow:hidden;display:inline-flex;align-items:center;gap:10px;border-radius:999px;background:linear-gradient(115deg,#086654,#0c9485);color:white;border:1px solid #149785;transition:box-shadow .25s,transform .25s}\n.studio-next:before{content:'';position:absolute;inset:0;border-radius:inherit;background:#054f42;z-index:-1;clip-path:circle(0% at 90% 50%);transition:clip-path .5s cubic-bezier(.2,.8,.2,1)}\n.studio-next:is(:hover,:focus-visible):before{clip-path:circle(110% at 90% 50%)}\n.studio-next svg{transition:transform .32s ease}\n.studio-next:is(:hover,:focus-visible) svg{transform:translateX(-4px)}\n.studio-next:active{transform:scale(.97)}\n@media(prefers-reduced-motion:reduce){.studio-light,.studio-light:before,.studio-next:before,.studio-next svg,.studio-edge{transition:none!important}}\n</style></head>"
   ]
 ];
     const adminPage=academyPortal && /\/admin\.html$/.test(location.pathname);
