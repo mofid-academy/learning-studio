@@ -46,8 +46,51 @@
     const themeHead=academyPortal?'<link rel="stylesheet" href="/academy-assets/theme.css?v=20261104-player-2"><scr'+'ipt src="/academy-assets/theme.js?v=20261104-theme-1"></scr'+'ipt>':'';
     const skinHead=academyPortal?sharedHead.replace('href="./academy-skin.css','href="../academy-skin.css'):sharedHead;
     const integrated=presentationReady.replace('<html lang="fa" dir="rtl">','<html lang="fa" dir="rtl" data-academy-app="studio">').replace('</head>',skinHead+themeHead+supportHead+'</head>');
+  function StudioLessonPictures({course,ids=[],onOpen,title}){
+    const bounds={"app-p3": [[43, 142, 234, 549]], "app-p4": [[66, 140, 250, 383], [64, 409, 253, 685]], "app-p5": [[52, 150, 218, 386], [52, 417, 218, 682]], "app-p6": [[31, 134, 211, 350], [32, 368, 213, 648]], "app-p7": [[43, 114, 249, 396], [43, 398, 249, 692], [251, 518, 414, 692]], "app-p8": [[43, 139, 319, 642], [324, 384, 507, 640]], "app-p9": [[43, 179, 239, 337], [43, 370, 239, 581]], "app-p10": [[52, 142, 246, 351], [53, 377, 247, 678]], "app-p11": [[157, 282, 453, 620]], "app-p12": [[178, 270, 431, 674]], "app-p13": [[145, 290, 465, 648]], "app-p14": [[100, 241, 510, 562]], "app-p15": [[90, 220, 483, 613]], "app-p16": [[90, 178, 520, 567]], "app-p17": [[43, 283, 305, 670], [312, 284, 570, 529]], "app-p18": [[91, 192, 519, 577]], "app-p19": [[92, 199, 517, 554]], "app-p20": [[82, 199, 527, 602]], "app-p21": [[71, 231, 538, 626]], "app-p22": [[82, 264, 527, 607]], "app-p23": [[72, 233, 537, 579]], "app-p24": [[57, 219, 552, 638]], "app-p25": [[43, 243, 567, 588]], "app-p26": [[58, 156, 552, 646]], "app-p27": [[65, 223, 544, 608]], "app-p28": [[42, 239, 566, 637]], "app-p29": [[43, 213, 567, 550]], "app-p30": [[43, 211, 567, 599]], "app-p31": [[57, 211, 552, 579]], "app-p32": [[42, 203, 566, 591]], "app-p33": [[59, 211, 550, 652]], "app-p34": [[71, 226, 538, 639]], "app-p35": [[66, 203, 544, 562]], "app-p36": [[114, 242, 496, 606]], "app-p37": [[208, 257, 402, 557]]};
+    const remote=mfRemoteManifest(course.id);
+    const app=course.title.includes('مفید اپ') && (course.sourceName==='مفید اپ- آبان 1405.pdf'||course.title.includes('آبان ۱۴۰۵'));
+    const items=ids.flatMap(id=>{
+      const source=course.sources.find(s=>s.id===id);
+      if(!source)return [];
+      const images=remote.length?remote.filter(i=>i.sourceId===id||(!i.sourceId&&i.caption===source.label)):source.images||[];
+      return images.map((image,index)=>H.jsx(StudioLessonPhoto,{courseId:course.id,image,title,boxes:app&&images.length===1&&bounds[id]&&(!image.caption||image.caption===source.label)?bounds[id]:[null]},id+':'+index));
+    });
+    return items.length?H.jsx('div',{children:items}):app?null:H.jsx(KE,{ids,sources:course.sources,onOpen});
+  }
+  function StudioLessonPhoto({courseId,image,title,boxes}){
+    const ref=T.useRef(null),[data,setData]=T.useState(image.data||''),[zoom,setZoom]=T.useState(null),dialog=T.useRef(null);
+    T.useEffect(()=>{
+      if(image.data)return;
+      let active=true,observer;
+      const load=()=>mfRemoteImage(courseId,image.imageId,true).then(value=>{if(active)setData(value)}).catch(()=>{if(active)setData('error')});
+      if(typeof IntersectionObserver==='undefined')load();
+      else{
+        observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){observer.disconnect();load()}},{rootMargin:'250px'});
+        observer.observe(ref.current);
+      }
+      return ()=>{active=false;observer?.disconnect()};
+    },[courseId,image]);
+    T.useEffect(()=>{if(zoom!==null)dialog.current?.showModal()},[zoom]);
+    if(!data||!/^data:image\/(webp|png|jpe?g|gif);base64,/i.test(data))return H.jsx('div',{ref,children:data?'تصویر بارگذاری نشد':'در حال دریافت تصویر…'});
+    function picture(index,large){
+      const box=boxes[index],alt=title+' ('+(index+1)+')';
+      if(!box)return H.jsx('img',{src:data,alt,style:{display:'block',width:'100%',height:'auto'}});
+      const [x,y,right,bottom]=box,w=right-x,h=bottom-y;
+      return H.jsx('span',{style:{display:'block',position:'relative',overflow:'hidden',width:'100%',aspectRatio:w+'/'+h},children:H.jsx('img',{src:data,alt,style:{position:'absolute',display:'block',maxWidth:'none',width:61200/w+'%',height:'auto',left:-100*x/w+'%',top:-100*y/h+'%'}})});
+    }
+    const size=(box,max)=>box?Math.min(max,(box[2]-box[0])/(box[3]-box[1])*max,2*(box[2]-box[0])):max;
+    return H.jsxs('div',{ref,style:{display:'flex',flexWrap:'wrap',justifyContent:'center',alignItems:'center',gap:12,margin:'18px 0'},children:[
+      boxes.map((box,i)=>H.jsx('button',{type:'button','aria-label':'بزرگ‌نمایی تصویر '+title+' '+(i+1),onClick:()=>setZoom(i),style:{background:'transparent',padding:0,border:'1px solid #408e7938',borderRadius:12,overflow:'hidden',cursor:'zoom-in',width:size(box,440),maxWidth:'100%'},children:picture(i,false)},i)),
+      zoom!==null&&H.jsxs('dialog',{ref:dialog,onClose:()=>setZoom(null),onClick:e=>{if(e.target===dialog.current)dialog.current.close()},style:{margin:'auto',padding:10,border:0,borderRadius:14,width:size(boxes[zoom],1200)+20,maxWidth:'94vw',maxHeight:'90vh',overflow:'auto'},children:[H.jsx('button',{className:'btn soft',type:'button',onClick:()=>dialog.current.close(),children:'بستن'}),picture(zoom,true)]})
+    ]});
+  }
+  function withLessonPictures(html){
+    return html.replace('function MofidLazySourceImage(',()=>StudioLessonPictures.toString()+'\n'+StudioLessonPhoto.toString()+'\nfunction MofidLazySourceImage(')
+      .replace('children:t.body}),(0,H.jsx)(KE,{ids:t.sourceIds,sources:e.sources,onOpen:n})','children:t.body}),(0,H.jsx)(StudioLessonPictures,{ids:t.sourceIds,course:e,onOpen:n,title:t.title},e.id+":"+r+":"+t.title)');
+  }
     document.open();
-    document.write(integrated);
+    document.write(withLessonPictures(integrated));
     document.close();
   }catch(e){
     document.body.innerHTML='<div class="box"><strong>خطا در بارگذاری سایت</strong><small>'+String(e).replace(/[<>&]/g,"")+'</small></div>';
