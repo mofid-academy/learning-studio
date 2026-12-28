@@ -37,7 +37,7 @@
     html = replaceOnce(html,
       "href:link,target:'_blank',rel:'noopener noreferrer',",
       'href:link,', 'participant link');
-    return html;
+    return academyPortal && window.MofidCourseHandout ? window.MofidCourseHandout.prepare(html) : html;
   }
   window.MofidStudioRouting = Object.freeze({route, prepare});
 })();
