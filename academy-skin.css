@@ -1,3 +1,5 @@
+@import url("/academy-assets/phone-nav.css?v=20261228-2") screen and (max-width:640px);
+@import url("/academy-assets/phone-studio.css?v=20261228-2") screen and (max-width:640px);
 /* Studio-only presentation. Authentication, course data and all handlers are unchanged. */
 @font-face{font-family:"Pinar VF";src:url('/Academy-Exam/assets/Pinar-VF.woff') format('woff');font-weight:300 900;font-display:swap}
 html[data-academy-app="studio"]{--background:#f2faf5;--foreground:#163b2d;--primary:#0f7c72;--primary-foreground:#fff;--secondary:#e8f5ed;--border:#dce9df;--input:#d8e5de;--ring:#139b83;--sidebar:#eef8f1;--sidebar-foreground:#355e49;--sidebar-primary:#0f7c72;--sidebar-primary-foreground:#fff;--sidebar-accent:#d9eee1;--sidebar-accent-foreground:#164d3b;--sidebar-border:#d3e5d8;--muted-foreground:#637e6c;color-scheme:light}
