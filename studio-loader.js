@@ -89,8 +89,71 @@
     return html.replace('function MofidLazySourceImage(',()=>StudioLessonPictures.toString()+'\n'+StudioLessonPhoto.toString()+'\nfunction MofidLazySourceImage(')
       .replace('children:t.body}),(0,H.jsx)(KE,{ids:t.sourceIds,sources:e.sources,onOpen:n})','children:t.body}),(0,H.jsx)(StudioLessonPictures,{ids:t.sourceIds,course:e,onOpen:n,title:t.title},e.id+":"+r+":"+t.title)');
   }
+    const enhancements=[
+  [
+    "function qE(",
+    "function StudioPerformance(){\n const h=mfElement,ref=T.useRef(null),[rows,setRows]=T.useState(null),[error,setError]=T.useState(''),[query,search]=T.useState(''),[course,filter]=T.useState(''),[selected,pick]=T.useState(null);\n if(mofidParticipant||mofidPortalUser?.role!=='admin')return null;\n async function refresh(){\n   setRows(null);setError('');pick(null);\n   try{const data=await mfApi('reports');setRows(data.reports.sort((a,b)=>Date.parse(b.updatedAt)-Date.parse(a.updatedAt)))}\n   catch(e){setError(e.message)}\n }\n const num=n=>Number(n).toLocaleString('fa-IR'),fraction=(a,b)=>num(a)+' از '+num(b);\n const date=x=>new Date(x).toLocaleString('fa-IR',{dateStyle:'short',timeStyle:'short'});\n const score=p=>p.answered?num(Math.round(100*p.correct/p.answered))+'٪':'—';\n const table=(labels,items)=>h('div',{style:{overflowX:'auto'}},h('table',{className:'mofid-portal-table',style:{width:'100%',whiteSpace:'nowrap',textAlign:'right'}},h('thead',null,h('tr',null,...labels.map(l=>h('th',{key:l},l)))),h('tbody',null,...items.map((r,i)=>h('tr',{key:i},...r.map((v,j)=>h('td',{key:j},v)))))));\n const list=(rows||[]).filter(r=>(!course||course===r.courseId)&&r.username.toLowerCase().includes(query.trim().toLowerCase()));\n const sum=k=>list.reduce((a,r)=>a+r[k],0);\n const labels=['پاسخ‌ها','درصد درست','مرور کارت‌ها','مرور دوباره'];\n const cells=p=>[fraction(p.answered,p.questions),score(p),fraction(p.reviewed,p.cards),num(p.again)];\n return h(T.Fragment,null,h('button',{className:'nav-btn',onClick:()=>{ref.current.showModal();search('');filter('');refresh()}},h(ie,{size:18}),'عملکرد همکاران'),\n h('dialog',{className:'studio-report panel',ref,onClose:()=>{pick(null);setRows(null)}},\n h('div',{className:'row spread'},h('h2',null,selected?selected.username+' · '+selected.title:'عملکرد همکاران'),h('button',{className:'btn small',onClick:()=>ref.current.close()},'بستن')),\n selected?h('div',null,h('button',{className:'btn small',onClick:()=>pick(null)},'بازگشت به فهرست'),h('h3',null,'وضعیت فعلی فصل‌ها'),table(['فصل',...labels],selected.parts.map(p=>[p.title,...cells(p)])),h('h3',null,'تاریخچهٔ آزمون‌های کامل'),selected.attempts.length?table(['فصل','پاسخ درست','نمره','زمان تکمیل'],selected.attempts.slice().reverse().map(a=>[a.title,fraction(a.correct,a.total),score({...a,answered:a.total}),date(a.at)])):'هنوز آزمونی تکمیل نشده است.'):\n h('div',null,h('div',{className:'row',style:{flexWrap:'wrap',marginBlock:16}},\n h('input',{className:'input',style:{width:190},placeholder:'جست‌وجوی نام سازمانی',value:query,onChange:e=>search(e.target.value)}),\n h('select',{className:'btn',value:course,onChange:e=>filter(e.target.value)},h('option',{value:''},'همهٔ دوره‌ها'),...[...new Map((rows||[]).map(r=>[r.courseId,r.title]))].map(([id,title])=>h('option',{value:id,key:id},title))),\n h('button',{className:'btn small',disabled:!rows&&!error,onClick:refresh},'به‌روزرسانی')),\n error||(!rows?h('div',{role:'status'},'در حال دریافت گزارش…'):!list.length?(rows.length?'نتیجه‌ای پیدا نشد.':'هنوز فعالیتی برای همکاران ثبت نشده است.'):h('div',null,\n h('p',null,num(new Set(list.map(r=>r.username)).size)+' همکار · '+num(sum('reviewed'))+' کارت مرورشده · '+num(sum('again'))+' کارت برای مرور دوباره'),\n table(['نام سازمانی','دوره','آزمون کامل',...labels,'آخرین فعالیت'],list.map(r=>[h('button',{className:'btn small',onClick:()=>pick(r)},r.username),r.title,num(r.attempts.length),...cells(r),date(r.updatedAt)])),\n h('p',{className:'small-text'},'برای دیدن جزئیات روی نام همکار بزنید. درصد درست بر اساس پاسخ‌های فعلی است. کارت‌های جعبهٔ صفر به مرور دوباره نیاز دارند.'))))));\n}\nfunction qE("
+  ],
+  [
+    "className:`side-nav`,children:[!mofidParticipant&&",
+    "className:`side-nav`,children:[(0,H.jsx)(StudioPerformance,{}),!mofidParticipant&&"
+  ],
+  [
+    "className:`mobile-menu`",
+    "className:`mobile-menu studio-slide`"
+  ],
+  [
+    "function JE(){let",
+    "function JE(){const [catalogState,setCatalogState]=T.useState(\"pending\");let"
+  ],
+  [
+    "ew().then(courses=>{r(courses);",
+    "ew().then(courses=>{r(courses);setCatalogState(\"ready\");"
+  ],
+  [
+    "}).catch(e=>ym.error(mofidParticipant||",
+    "}).catch(e=>{setCatalogState(\"error\");return ym.error(mofidParticipant||"
+  ],
+  [
+    "فایل دوره را دانلود کنید.`)),location.protocol",
+    "فایل دوره را دانلود کنید.`)}),location.protocol"
+  ],
+  [
+    "n.length===0?mofidParticipant?",
+    "n.length===0&&catalogState!==\"ready\"?mfElement(\"div\",{className:\"empty-state\",role:\"status\"},catalogState===\"pending\"?mfElement(\"div\",null,mfElement(\"span\",{className:\"studio-spin\"}),mfElement(\"p\",null,\"در حال دریافت دوره‌ها…\")):mfElement(\"button\",{className:\"btn\",onClick:()=>location.reload()},\"دریافت دوره‌ها انجام نشد، تلاش دوباره\")):n.length===0?mofidParticipant?"
+  ],
+  [
+    "const local=await mofidLocalLoad().catch(()=>[]);mfAdminLastSyncError=false;",
+    "const localTask=mofidLocalLoad().catch(()=>[]);let local;mfAdminLastSyncError=false;"
+  ],
+  [
+    "let result=await mfApi('adminCatalog');remote=",
+    "let result=await mfApi('adminCatalog');local=await localTask;remote="
+  ],
+  [
+    "}else remote=await mfPublishedCourses();",
+    "}else {remote=await mfPublishedCourses();local=await localTask;}"
+  ],
+  [
+    "mfApi('users'),mfApi('reports')",
+    "(location.pathname.includes('/academy/')?Promise.resolve({users:[]}):mfApi('users')),mfApi('reports').catch(()=>({reports:[]}))"
+  ],
+  [
+    "children:mofidParticipant?`حساب شرکت‌کننده`:`ذخیره روی همین مرورگر`",
+    "children:mofidParticipant?`حساب شرکت‌کننده`:null"
+  ],
+  [
+    "</head>",
+    "<style>\nhtml[data-academy-app=\"studio\"] .sidebar-brand{display:none!important}\nhtml[data-academy-app=\"studio\"] .breadcrumb .studio-slide{display:inline-flex!important;cursor:pointer}\nhtml[data-academy-app=\"studio\"] .reading-section p{font-size:16px;line-height:2.2;font-weight:500}\nhtml[data-academy-app=\"studio\"] .reading-section h3,html[data-academy-app=\"studio\"] .objectives :is(h3,li){font-weight:700;line-height:2}\nhtml[data-academy-app=\"studio\"] dialog.studio-report{position:fixed;inset:0;margin:auto;padding:24px;width:min(1140px,94vw);max-height:86dvh;overflow:auto;color:inherit;background:#f8fcfa;border:1px solid #64958655;border-radius:20px}\nhtml[data-academy-app=\"studio\"][data-theme=\"dark\"] dialog.studio-report{background:#132f27;color:#e3f7ef}\ndialog.studio-report::backdrop{background:#062a2366}\ndialog.studio-report :is(th,td){padding:12px 9px;border-bottom:1px solid #64958644}\n.studio-spin{display:inline-block;width:28px;height:28px;border:3px solid #58ad982f;border-top-color:#159782;border-radius:50%;animation:studio-wait 1s linear infinite}\n@keyframes studio-wait{to{transform:rotate(360deg)}}\n</style></head>"
+  ],
+  [
+    "children:Og(n.length)})]})]}),n.length>0",
+    "children:catalogState===\"pending\"?\"…\":Og(n.length)})]})]}),n.length>0"
+  ]
+];
+    const enhanced=enhancements.reduce((out,[before,after])=>out.replace(before,()=>after),integrated);
     document.open();
-    document.write(withLessonPictures(integrated));
+    document.write(withLessonPictures(enhanced));
     document.close();
   }catch(e){
     document.body.innerHTML='<div class="box"><strong>خطا در بارگذاری سایت</strong><small>'+String(e).replace(/[<>&]/g,"")+'</small></div>';
