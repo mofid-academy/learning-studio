@@ -2,17 +2,71 @@
   const academyPortal=document.currentScript?.dataset.portal==='academy';
   const sharedAssets=academyPortal?'../':'./';
   const files=["chunks/v2-00.txt","chunks/v2-01.txt","chunks/v2-02.txt","chunks/v2-03.txt","chunks/v2-04.txt","chunks/v2-05.txt","chunks/v2-06.txt","chunks/v2-07.txt","chunks/v2-08.txt","chunks/v2-09.txt","chunks/v2-10.txt","chunks/v2-11.txt","chunks/v2-12.txt","chunks/v2-13.txt","chunks/v2-14.txt","chunks/v2-15.txt","chunks/v2-16.txt","chunks/v2-17.txt","chunks/v2-18.txt","chunks/v2-19.txt","chunks/v2-20.txt","chunks/v2-21.txt","chunks/v2-22.txt","chunks/v2-23.txt","chunks/v2-24.txt","chunks/v2-25.txt","chunks/v2-26.txt","chunks/v2-27.txt","chunks/v2-28.txt","chunks/v2-29.txt","chunks/v2-30.txt","chunks/v2-31.txt","chunks/v2-32.txt","chunks/v2-33.txt","chunks/v2-34.txt","chunks/v2-35.txt","chunks/v2-36.txt","chunks/v2-37.txt","chunks/v2-38.txt","chunks/v2-39.txt"];
+  async function bounded(task,ms=15000){
+    let timer;
+    try{return await Promise.race([task,new Promise((_,reject)=>{
+      timer=setTimeout(()=>reject(new Error('مهلت دریافت اطلاعات تمام شد.')),ms);
+    })])}finally{clearTimeout(timer)}
+  }
   try{
     if(academyPortal){
-      const session=await import('/academy-assets/central-session.mjs');
-      const access=await session.accessFor('studio');
+      const session=await bounded(import('/academy-assets/central-session.mjs'));
+      const access=await bounded(session.accessFor('studio'));
       if(!access){session.signInForCurrentPage();return;}
       const admin=/\/admin\.html$/.test(location.pathname);
       if(!access.rights.includes('view')||(admin&&!access.owner&&!access.rights.some(right=>right!=='view'))){
         session.showAccessMessage(document.body);return;
       }
     }
-    const html=(await Promise.all(files.map(async p=>{const r=await fetch((academyPortal?sharedAssets:'')+p+"?v=20261028-studio-clean-text-18");if(!r.ok)throw new Error(p+" "+r.status);return r.text()}))).join("");
+    // Skip the embedded TTF and PDF import payload on initial display.
+    async function readStudio() {
+      const prefix=academyPortal?sharedAssets:'';
+      const url=i=>prefix+files[i]+'?v=20261028-studio-clean-text-18';
+      const read=async i=>{
+        for(let attempt=0;attempt<2;attempt++){
+          const controller=new AbortController();
+          try{
+            return await bounded((async()=>{
+              const r=await fetch(url(i),{signal:controller.signal});
+              if(!r.ok)throw new Error(files[i]+' '+r.status);
+              return r.text();
+            })(),12000);
+          }catch(error){
+            controller.abort();
+            if(attempt)throw error;
+          }
+        }
+      };
+      const part=await Promise.all(files.map((_,i)=>!academyPortal||i===0||i===3||i>=25?read(i):null));
+      if(!academyPortal)return part.join('');
+      const font=part[0].indexOf('data:font/ttf;base64,');
+      const fontEnd=part[3].indexOf(')format("truetype")');
+      const pdf=part[3].indexOf('<script>globalThis.__MOFID_PDF_BINARIES=');
+      const app=part[25].indexOf('<script>(function(){var e=Object.create');
+      const original='o=globalThis.__MOFID_PDF_BINARIES;class l';
+      const worker='./pdf/pdf.worker.min.mjs';
+      if(font<0||fontEnd<0||pdf<=fontEnd||app<0||!part[30].includes(original)||!part[30].includes(worker)){
+        return (await Promise.all(part.map((v,i)=>v??read(i)))).join('');
+      }
+      async function pdfResources(){
+        if(globalThis.__MOFID_PDF_BINARIES)return globalThis.__MOFID_PDF_BINARIES;
+        const parts=await Promise.all(Array.from({length:16},async(_,idx)=>{
+          const file='../chunks/v2-'+String(idx+3).padStart(2,'0')+'.txt?v=20261028-studio-clean-text-18';
+          const response=await fetch(file,{signal:AbortSignal.timeout(20000)});
+          if(!response.ok)throw Error('دریافت منابع PDF انجام نشد.');
+          return response.text();
+        }));
+        const text=parts.join(''),key='globalThis.__MOFID_PDF_BINARIES=';
+        const start=text.indexOf(key)+key.length,end=text.indexOf(';<'+ '/script>',start);
+        return globalThis.__MOFID_PDF_BINARIES=JSON.parse(text.slice(start,end));
+      }
+      part[30]=part[30].replace(worker,'../pdf/pdf.worker.min.mjs')
+        .replace(original,()=>'o=await ('+pdfResources.toString()+')();class l');
+      return part[0].slice(0,font)+'/Academy-Exam/assets/Pinar-VF.woff2)format("woff2")'+
+        part[3].slice(fontEnd+')format("truetype")'.length,pdf)+
+        part[25].slice(app)+part.slice(26).join('');
+    }
+    const html=await readStudio();
     const sharedHead='<link rel="stylesheet" href="/academy-assets/navigation.css?v=20261027-7"><link rel="stylesheet" href="./academy-skin.css?v=20261027-5"><scr'+'ipt defer src="/academy-assets/navigation.js?v=20261216-liquid-1" data-academy-section="studio"></scr'+'ipt>';
     const route=window.MofidStudioRouting.route(location.href);
     if(route.redirect){location.replace(route.redirect);return;}
@@ -40,7 +94,7 @@
     const entryDesignHead='<link rel="stylesheet" href="/academy-assets/entry-ui.css?v=20261028-7"><link rel="stylesheet" href="/academy-assets/shiny-controls.css?v=20261028-1"><scr'+'ipt src="/academy-assets/entry-ui.js?v=20261028-7"></scr'+'ipt>';
     const loginBefore="function MofidLogin({onLogin,participant=true}){\n const [username,setUsername]=T.useState(''),[password,setPassword]=T.useState(''),[busy,setBusy]=T.useState(false),[error,setError]=T.useState('');\n return mfElement('section',{className:'panel',style:{maxWidth:460,margin:'8vh auto',padding:28}},\n  mfElement('h1',null,participant?'ورود شرکت‌کننده':'ورود سوپرادمین'),\n  mfElement('p',{className:'small-text muted',style:{margin:'12px 0'}},'مفید آکادمی · استودیوی یادگیری'),\n  mfElement('form',{onSubmit:async e=>{e.preventDefault();setBusy(true);setError('');try{const d=await mfApi('login',{username,password});if(!participant&&d.user.role!=='admin')throw Error('این حساب دسترسی سوپرادمین ندارد.');mfSessionSave(d);setPassword('');onLogin(d.user);}catch(e){setError(e.message)}finally{setBusy(false)}}},\n   mfField('نام کاربری','portal-username',{value:username,onChange:e=>setUsername(e.target.value),autoComplete:'username',required:true,maxLength:80,dir:'ltr'}),\n   mfField('رمز عبور','portal-password',{value:password,onChange:e=>setPassword(e.target.value),type:'password',autoComplete:'current-password',required:true,maxLength:200}),\n   mfMessage(error),mfElement('button',{className:'btn primary',type:'submit',disabled:busy||!username||!password,style:{marginTop:18}},busy?'در حال ورود…':'ورود')),\n  mfElement('p',{className:'small-text muted',style:{marginTop:16}},'حساب جدید را فقط مدیر آکادمی ایجاد می‌کند.'));\n}\n";
     const loginAfter="function MofidLogin({onLogin,participant=true}){\n const [username,setUsername]=T.useState(''),[password,setPassword]=T.useState(''),[busy,setBusy]=T.useState(false),[error,setError]=T.useState('');\n const [showPassword,setShowPassword]=T.useState(false),cardRef=T.useRef(null);\n T.useEffect(()=>window.MofidEntryUI?.mountLogin(cardRef.current),[]);\n return mfElement('section',{className:'panel mofid-entry-card',ref:cardRef,style:{maxWidth:460,margin:'8vh auto',padding:28}},\n  mfElement('div',{className:'mofid-entry-heading'},\n   mfElement('div',{className:'mofid-entry-logo'},mfElement('img',{src:'/Academy-Exam/assets/mofid-academy-logo.webp',alt:'مفید آکادمی',width:58,height:58})),\n   mfElement('small',{className:'mofid-entry-wordmark',lang:'en',dir:'ltr'},'ACADEMY MOFID'),\n   mfElement('h1',null,participant?'ورود شرکت‌کننده':'ورود سوپرادمین'),\n   mfElement('p',{className:'small-text muted',style:{margin:'12px 0'}},'مفید آکادمی · استودیوی یادگیری')),\n  mfElement('form',{onSubmit:async e=>{e.preventDefault();setBusy(true);setError('');try{const d=await mfApi('login',{username,password});if(!participant&&d.user.role!=='admin')throw Error('این حساب دسترسی سوپرادمین ندارد.');mfSessionSave(d);setPassword('');onLogin(d.user);}catch(e){setError(e.message)}finally{setBusy(false)}}},\n   mfField('نام کاربری','portal-username',{value:username,onChange:e=>setUsername(e.target.value),autoComplete:'username',required:true,maxLength:80,dir:'ltr'}),\n   mfElement('div',{className:'mofid-entry-password'},\n    mfField('رمز عبور','portal-password',{value:password,onChange:e=>setPassword(e.target.value),type:showPassword?'text':'password',autoComplete:'current-password',required:true,maxLength:200}),\n    mfElement('button',{className:'mofid-entry-reveal',type:'button','aria-label':showPassword?'پنهان کردن رمز عبور':'نمایش رمز عبور','aria-controls':'portal-password','aria-pressed':showPassword,onClick:()=>setShowPassword(value=>!value)},\n     mfElement('svg',{width:19,height:19,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:1.6,'aria-hidden':true},mfElement('path',{d:'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z'}),mfElement('circle',{cx:12,cy:12,r:3}),showPassword?mfElement('path',{d:'m3 3 18 18'}):null))),\n   mfMessage(error),mfElement('button',{className:'btn primary mofid-entry-submit',type:'submit',disabled:busy||!username||!password,style:{marginTop:18}},\n    mfElement('span',{className:'mofid-entry-submit-label'},busy?'در حال ورود…':'ورود'))),\n  mfElement('p',{className:'small-text muted mofid-entry-help',style:{marginTop:16}},'حساب جدید را فقط مدیر آکادمی ایجاد می‌کند.'),mfElement('a',{className:'mofid-entry-help',href:participant?'./admin.html':'./',style:{display:'block',textAlign:'center',marginTop:12}},participant?'ورود مدیریت استودیو':'ورود شرکت‌کننده'));\n}\n\n";
-    const lightingHead='<link rel="stylesheet" href="/academy-assets/lighting.css?v=20261107-lighting-3"><scr'+'ipt defer src="/academy-assets/lighting.js?v=20261107-lighting-1"></scr'+'ipt>';
+    const lightingHead='<link rel="stylesheet" href="/academy-assets/lighting.css?v=day3"><scr'+'ipt defer src="/academy-assets/lighting.js?v=20261107-lighting-1"></scr'+'ipt>';
     const loginReady=routedHTML.replace(loginBefore,loginAfter);
     const presentationReady=presentationPatches.reduce((text,[before,after])=>text.replace(before,after),loginReady).replace('</head>',lightingHead+entryDesignHead+presentationHead+'</head>');
     const themeHead=academyPortal?'<link rel="stylesheet" href="/academy-assets/theme.css?v=20261104-player-2"><scr'+'ipt src="/academy-assets/theme.js?v=20261104-theme-1"></scr'+'ipt>':'';
@@ -213,6 +267,12 @@
     document.write(guarded);
     document.close();
   }catch(e){
-    document.body.innerHTML='<div class="box"><strong>خطا در بارگذاری سایت</strong><small>'+String(e).replace(/[<>&]/g,"")+'</small></div>';
+    const box=document.createElement('div'),retry=document.createElement('button');
+    box.className='box';box.setAttribute('role','alert');
+    box.textContent='بارگذاری استودیو کامل نشد. ';
+    retry.type='button';retry.textContent='تلاش دوباره';
+    retry.style.cssText='background:#087969;color:white;border:0;border-radius:10px;padding:9px 16px;font:inherit;cursor:pointer';
+    retry.onclick=()=>location.reload();
+    box.append(retry);document.body.replaceChildren(box);
   }
 })();

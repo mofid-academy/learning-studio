@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>مفید استودیو | آکادمی مفید</title>
+<title>مفید استودیو | آکادمی مفید</title><link rel="preconnect" href="https://siwmzffadbbhcyyppwzn.supabase.co" crossorigin><link rel="modulepreload" href="/academy-assets/central-session.mjs"><link rel="modulepreload" href="/academy-assets/vendor/supabase-2.119.0.mjs"><link rel="preload" href="/Academy-Exam/assets/Pinar-VF.woff2" as="font" type="font/woff2" crossorigin><script>document.documentElement.dataset.academyTheme=(()=>{try{const saved=localStorage.getItem('mofid-academy-theme');if(saved==='light'||saved==='dark')return saved}catch{}return matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'})()</script><style>html[data-academy-theme=dark] body,html[data-academy-theme=dark] .box{background:#0d1916;color:#e3f8ed;border-color:#416756}</style>
 <style>
 body{min-height:100vh;margin:0;display:grid;place-items:center;background:#f3faf8;color:#0f4f49;font-family:Tahoma,sans-serif}
 .box{background:#fff;border:1px solid #dcece8;border-radius:20px;padding:24px;text-align:center}
@@ -11,8 +11,21 @@ body{min-height:100vh;margin:0;display:grid;place-items:center;background:#f3faf
 </head>
 <body>
 <div data-orb-wait class="box" role="status">در حال بررسی ورود آکادمی…</div>
-<script async src="/academy-assets/thinking-orb.js?v=003cf755" data-orb="wait" data-label="در حال آماده‌سازی مفید استودیو…"></script><script src="./handout.js?v=20261228-1"></script>
+<script>
+(()=>{
+ const loading=document.querySelector('[data-orb-wait]');
+ setTimeout(()=>{
+   if(!loading.isConnected)return;
+   loading.removeAttribute('data-orb-wait');
+   loading.textContent='بارگذاری طول کشید. ';
+   const retry=document.createElement('button');
+   retry.textContent='تلاش دوباره';retry.onclick=()=>location.reload();
+   loading.append(retry);
+ },30000);
+})();
+</script>
+<script async src="/academy-assets/thinking-orb.js?v=day3" data-orb="wait" data-label="در حال آماده‌سازی مفید استودیو…"></script><script src="./handout.js?v=20261228-1"></script>
 <script src="../studio-routing.js?v=20261228-handout"></script>
-<script src="../studio-loader.js?v=20261228-1" data-portal="academy"></script>
+<script src="../studio-loader.js?v=speed4" data-portal="academy"></script>
 </body>
 </html>
