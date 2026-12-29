@@ -67,7 +67,7 @@
         part[25].slice(app)+part.slice(26).join('');
     }
     const html=await readStudio();
-    const sharedHead='<link rel="stylesheet" href="/academy-assets/navigation.css?v=20261027-7"><link rel="stylesheet" href="./academy-skin.css?v=20261027-5"><scr'+'ipt defer src="/academy-assets/navigation.js?v=20261216-liquid-1" data-academy-section="studio"></scr'+'ipt>';
+    const sharedHead='<link rel="stylesheet" href="/academy-assets/navigation.css?v=20261027-7"><link rel="stylesheet" href="./academy-skin.css?v=20261027-5"><scr'+'ipt defer src="/academy-assets/navigation.js?v=exam-view2" data-academy-section="studio"></scr'+'ipt>';
     const route=window.MofidStudioRouting.route(location.href);
     if(route.redirect){location.replace(route.redirect);return;}
     const participantView=route.participant;
